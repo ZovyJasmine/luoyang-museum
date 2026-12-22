@@ -1,0 +1,12 @@
+lines = []
+lines.append("-- 增量脚本 16：记录每轮检索条件，供多轮指代复用")
+lines.append("")
+lines.append("USE `luoyang_museum`;")
+lines.append("")
+lines.append("SET @sql = (SELECT IF(")
+lines.append("  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='luoyang_museum' AND TABLE_NAME='chat_message' AND COLUMN_NAME='conditions') = 0,")
+lines.append("  'ALTER TABLE `chat_message` ADD COLUMN `conditions` varchar(500) NULL COMMENT ''本轮检索条件JSON''',")
+lines.append("  'SELECT 1'));")
+lines.append("PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;")
+open(r"D:\毕业设计\backend\src\main\resources\db\migration-16-chat-conditions.sql", "w", encoding="utf-8", newline="").write(chr(10).join(lines) + chr(10))
+print("migration-16 已生成")

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.luoyang.museum.mapper.RelicMapper">
+
+    <!-- 列表查询的公共字段，避免四个查询里重复写 -->
+    <sql id="listColumns">
+        r.id, r.name, r.relic_no, r.summary, r.cover_url, r.view_count,
+        r.level, r.site_id, r.provenance, r.category_id, r.dynasty_id, r.unearthed_year,
+        CASE r.level WHEN 1 THEN '一级' WHEN 2 THEN '二级' WHEN 3 THEN '三级' END AS level_name,
+        d.name AS dynasty_name, c.name AS category_name
+    </sql>
+
+    <sql id="listJoins">
+        FROM relic r
+        LEFT JOIN relic_category d ON d.id = r.dynasty_id
+        LEFT JOIN relic_category c ON c.id = r.category_id
+    </sql>
+
+    <!-- 条件分页查询 -->
+    <select id="selectRelicPage" resultType="com.luoyang.museum.vo.RelicListVO">
+        SELECT <include refid="listColumns"/>
+        <include refid="listJoins"/>
+        WHERE r.deleted = 0 AND r.status = 1
+        <if test="q.dynastyId != null">
+            AND r.dynasty_id = #{q.dynastyId}
+        </if>
+        <if test="q.categoryId != null">
+            AND r.category_id = #{q.categoryId}
+        </if>
+        <if test="q.keyword != null and q.keyword != ''">
+            AND (
+                r.name LIKE CONCAT('%', #{q.keyword}, '%')
+                OR r.summary LIKE CONCAT('%', #{q.keyword}, '%')
+            )
+        </if>
+        <choose>
+            <when test="q.sort == 'hot'">
+                ORDER BY r.view_count DESC, r.sort_no ASC
+            </when>
+            <when test="q.sort == 'latest'">
+                ORDER BY r.create_time DESC, r.id DESC
+            </when>
+            <otherwise>
+                ORDER BY r.sort_no ASC, r.id ASC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 详情：不限制 status，草稿也能被后台预览 -->
+    <select id="selectRelicDetail" resultType="com.luoyang.museum.vo.RelicDetailVO">
+        SELECT r.id, r.name, r.relic_no,
+               r.dynasty_id, r.category_id,
+               r.size_text, r.weight_text, r.provenance, r.unearthed_year,
+               r.summary, r.description, r.cover_url, r.audio_url, r.view_count, r.status,
+               r.level, r.hall,
+               r.site_id, st.name AS site_name, st.lng AS site_lng, st.lat AS site_lat,
+               CASE r.level WHEN 1 THEN '一级' WHEN 2 THEN '二级' WHEN 3 THEN '三级' END AS level_name,
+               d.name AS dynasty_name, c.name AS category_name
+        <include refid="listJoins"/>
+        LEFT JOIN relic_site st ON st.id = r.site_id
+        WHERE r.id = #{id} AND r.deleted = 0
+    </select>
+
+    <!--
+        相关推荐排序技巧：
+        (r.category_id = #{categoryId}) 在 MySQL 中返回 1 或 0，
+        配合 DESC 就能实现"同分类排前面"，比写多个 UNION 简单。
+    -->
+    <select id="selectRelated" resultType="com.luoyang.museum.vo.RelicListVO">
+        SELECT <include refid="listColumns"/>
+        <include refid="listJoins"/>
+        WHERE r.deleted = 0 AND r.status = 1 AND r.id != #{id}
+        ORDER BY (r.category_id = #{categoryId}) DESC,
+                 (r.dynasty_id = #{dynastyId}) DESC,
+                 r.view_count DESC,
+                 r.sort_no ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectFeatured" resultType="com.luoyang.museum.vo.RelicListVO">
+        SELECT <include refid="listColumns"/>
+        <include refid="listJoins"/>
+        WHERE r.deleted = 0 AND r.status = 1 AND r.is_featured = 1
+        ORDER BY r.sort_no ASC, r.view_count DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectOneByOffset" resultType="com.luoyang.museum.vo.RelicListVO">
+        SELECT <include refid="listColumns"/>
+        <include refid="listJoins"/>
+        WHERE r.deleted = 0 AND r.status = 1
+        ORDER BY r.id ASC
+        LIMIT 1 OFFSET #{offset}
+    </select>
+
+    <update id="incrementViewCount">
+        UPDATE relic SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <!-- 我的收藏：按收藏时间倒序 -->
+    <select id="selectFavoritePage" resultType="com.luoyang.museum.vo.RelicListVO">
+        SELECT r.id, r.name, r.relic_no, r.summary, r.cover_url, r.view_count,
+               r.level, r.site_id, r.provenance,
+               CASE r.level WHEN 1 THEN '一级' WHEN 2 THEN '二级' WHEN 3 THEN '三级' END AS level_name,
+               d.name AS dynasty_name, c.name AS category_name
+        FROM user_favorite f
+        JOIN relic r ON r.id = f.relic_id
+        LEFT JOIN relic_category d ON d.id = r.dynasty_id
+        LEFT JOIN relic_category c ON c.id = r.category_id
+        WHERE f.user_id = #{userId} AND r.deleted = 0
+        ORDER BY f.create_time DESC, f.id DESC
+    </select>
+
+    <!-- 地图用：所有上架文物的卡片字段 + 出土地 ID，前端按 site_id 聚合 -->
+    <select id="selectMapItems" resultType="com.luoyang.museum.vo.RelicListVO">
+        SELECT <include refid="listColumns"/>
+        <include refid="listJoins"/>
+        WHERE r.deleted = 0 AND r.status = 1
+        ORDER BY r.sort_no ASC, r.id ASC
+    </select>
+
+    <!-- 后台列表：不限制 status，草稿也能看到 -->
+    <select id="selectAdminRelicPage" resultType="com.luoyang.museum.vo.AdminRelicVO">
+        SELECT r.id, r.name, r.relic_no, r.summary, r.cover_url, r.view_count,
+               r.status, r.is_featured, r.sort_no, r.create_time, r.update_time,
+               r.level, r.hall,
+               r.site_id, st.name AS site_name, st.lng AS site_lng, st.lat AS site_lat,
+               CASE r.level WHEN 1 THEN '一级' WHEN 2 THEN '二级' WHEN 3 THEN '三级' END AS level_name,
+               d.name AS dynasty_name, c.name AS category_name
+        <include refid="listJoins"/>
+        LEFT JOIN relic_site st ON st.id = r.site_id
+        WHERE r.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (r.name LIKE CONCAT('%', #{keyword}, '%')
+                 OR r.relic_no LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null">
+            AND r.status = #{status}
+        </if>
+        ORDER BY r.sort_no ASC, r.id DESC
+    </select>
+</mapper>
+
+
+
+
+

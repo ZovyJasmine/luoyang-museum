@@ -1,0 +1,66 @@
+:root {
+  --ly-red: #7a1c1c;
+  --ly-red-light: #9a2a2a;
+  --ly-gold: #b8912f;
+  --ly-bg: #f7f3ea;
+  --ly-card: #ffffff;
+  --ly-text: #2f2f2f;
+  --ly-muted: #8a8378;
+  --ly-line: #e8e0d2;
+  --ly-radius: 10px;
+  --ly-shadow: 0 2px 10px rgba(60, 40, 20, .07);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ly-bg);
+  color: var(--ly-text);
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.section-title {
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 24px;
+  color: var(--ly-red);
+  letter-spacing: 2px;
+  margin: 0 0 6px;
+}
+
+.section-sub {
+  font-size: 13px;
+  color: var(--ly-muted);
+  margin-bottom: 20px;
+}
+
+.card {
+  background: var(--ly-card);
+  border-radius: var(--ly-radius);
+  box-shadow: var(--ly-shadow);
+}
+
+.muted { color: var(--ly-muted); }
+
+.el-button--primary {
+  --el-button-bg-color: var(--ly-red);
+  --el-button-border-color: var(--ly-red);
+  --el-button-hover-bg-color: var(--ly-red-light);
+  --el-button-hover-border-color: var(--ly-red-light);
+}
+
+@media (max-width: 768px) {
+  .container { padding: 0 14px; }
+  .section-title { font-size: 20px; }
+}

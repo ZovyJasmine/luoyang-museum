@@ -1,0 +1,79 @@
+# ---------- 构建产物 ----------
+target/
+dist/
+node_modules/
+
+# ---------- IDEA ----------
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# ---------- 本地配置（含数据库密码，禁止提交）----------
+application-local.yml
+
+# ---------- 用户上传的图片 ----------
+uploads/
+
+# ---------- 系统与日志 ----------
+.DS_Store
+Thumbs.db
+*.log
+
+# ---------- Maven 本地依赖缓存 ----------
+.m2repo/
+
+
+# ---------- 脚本生成的中间文件 ----------
+build/
+
+
+# ---------- 本地运行环境、缓存与临时文件 ----------
+.pylibs/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.local
+.shots/
+backup/
+~$*
+/_polyglot_test.bat
+/_test_write.txt
+
+# ---------- 前端打包后复制到后端的生成文件 ----------
+/backend/src/main/resources/static/
+
+# ---------- 包含本地凭据或地图服务密钥的辅助脚本 ----------
+/scripts/add_mail_config.py
+/scripts/check_time.py
+/scripts/fix_yaml2.py
+/scripts/gen_fe_map.py
+/scripts/gen_readme.py
+/scripts/gen_start_bat.py
+/scripts/gen_start_bat2.py
+/scripts/geocode_sites.py
+/scripts/make_map_demo.py
+/scripts/make_map_demo_api.py
+/scripts/poi_probe.py
+/scripts/poi_probe2.py
+/scripts/restore_pwd.py
+/scripts/shot_dashboard.py
+/scripts/shot_dashboard2.py
+/scripts/shot_rec.py
+/scripts/shot_users.py
+/scripts/test_admin_users.py
+/scripts/test_admin_user_ops.py
+/scripts/test_delete_user.py
+/scripts/test_fav2.py
+/scripts/test_fav_weight.py
+/scripts/test_login_expire.py
+/scripts/test_login_limit.py
+/scripts/test_recommend.py
+/scripts/test_reset.py
+/scripts/test_stats.py
+/scripts/test_tokenver.py
+/scripts/test_user_api.py
+/scripts/update_readme2.py

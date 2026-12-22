@@ -1,0 +1,12 @@
+lines = []
+lines.append("-- 增量脚本 15：令牌版本号（改密后旧令牌立即失效）")
+lines.append("")
+lines.append("USE `luoyang_museum`;")
+lines.append("")
+lines.append("SET @sql = (SELECT IF(")
+lines.append("  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='luoyang_museum' AND TABLE_NAME='sys_user' AND COLUMN_NAME='token_version') = 0,")
+lines.append("  'ALTER TABLE `sys_user` ADD COLUMN `token_version` int NOT NULL DEFAULT 0 COMMENT ''令牌版本''',")
+lines.append("  'SELECT 1'));")
+lines.append("PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;")
+open(r"D:\毕业设计\backend\src\main\resources\db\migration-15-token-version.sql", "w", encoding="utf-8", newline="").write(chr(10).join(lines) + chr(10))
+print("migration-15 已生成")
