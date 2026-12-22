@@ -77,3 +77,7 @@ backup/
 /scripts/test_tokenver.py
 /scripts/test_user_api.py
 /scripts/update_readme2.py
+
+# ---------- 毕业设计相关文件 ----------
+/任务书-周科研.docx
+/开题报告_洛阳博物馆文物展示平台.docx
